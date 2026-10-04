@@ -60,6 +60,19 @@ class DashboardTests(unittest.TestCase):
             self.assertFalse(payload["snapshot"])
             self.assertEqual([sample["sequence"] for sample in payload["samples"]], [2])
 
+    def test_incremental_response_after_pico_restart_uses_row_offset(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            restart_rows = (
+                "2026-09-12T00:00:03+00:00,1,13230,18490,860,17\n"
+                "2026-09-12T00:00:04+00:00,2,13240,18500,870,18\n"
+            )
+            write_csv(root, HEADER + ROW_1 + ROW_2 + restart_rows)
+            payload = DASHBOARD.dashboard_payload(root, now_provider, "2026-09-12", "3")
+
+            self.assertFalse(payload["snapshot"])
+            self.assertEqual([sample["sequence"] for sample in payload["samples"]], [2])
+
     def test_old_client_day_receives_replacement_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

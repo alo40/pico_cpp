@@ -80,8 +80,8 @@ def read_samples(path):
 
 
 def dashboard_payload(project_root=PROJECT_ROOT, now_provider=local_now,
-                      client_day=None, after_sequence=None, selected_day=None):
-    """Return a full snapshot or rows appended after a client's last sequence."""
+                      client_day=None, after_offset=None, selected_day=None):
+    """Return a full snapshot or rows appended after a client's valid-row offset."""
     day = now_provider().date()
     if selected_day is not None:
         try:
@@ -97,18 +97,16 @@ def dashboard_payload(project_root=PROJECT_ROOT, now_provider=local_now,
     samples = read_samples(current_csv_path(project_root, day))
     snapshot = client_day != day.isoformat()
 
-    if not snapshot and after_sequence is not None:
+    if not snapshot and after_offset is not None:
         try:
-            after_sequence = int(after_sequence)
+            after_offset = int(after_offset)
         except ValueError:
             snapshot = True
         else:
-            # A Pico restart lowers the sequence; replace instead of losing rows.
-            if samples and samples[-1]["sequence"] < after_sequence:
+            if not 0 <= after_offset <= len(samples):
                 snapshot = True
             else:
-                samples = [sample for sample in samples
-                           if sample["sequence"] > after_sequence]
+                samples = samples[after_offset:]
     else:
         snapshot = True
 
@@ -220,8 +218,8 @@ function render() {
 }
 async function refresh() {
   if (!live) return;
-  const latest = samples.at(-1), query = new URLSearchParams();
-  if (day) query.set('day', day); if (latest) query.set('after', latest.sequence);
+  const query = new URLSearchParams();
+  if (day) query.set('day', day); if (samples.length) query.set('offset', samples.length);
   try {
     const response = await fetch('/api/data?' + query), data = await response.json();
     if (data.snapshot) samples = data.samples; else samples.push(...data.samples);
@@ -276,7 +274,7 @@ def make_handler(project_root=PROJECT_ROOT, now_provider=local_now):
                 query = parse_qs(request.query)
                 self.send_json(dashboard_payload(
                     project_root, now_provider, query.get("day", [None])[0],
-                    query.get("after", [None])[0], query.get("date", [None])[0],
+                    query.get("offset", [None])[0], query.get("date", [None])[0],
                 ))
                 return
             if request.path == "/api/days":
