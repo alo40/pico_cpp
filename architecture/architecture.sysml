@@ -12,6 +12,11 @@ package SolarMonitoringArchitecture {
         part loggerHost : RaspberryPi;
         part analysisHost : Mac;
         part analysis : JupyterAnalysis;
+
+        connection veDirect : VEDirectConnection connect mppt to pico;
+        connection usbSerial : USBSerialConnection connect pico to loggerHost;
+        connection synchronization : NetworkSynchronization connect loggerHost to analysisHost;
+        connection localData : LocalDataAccess connect analysisHost to analysis;
     }
 
     connection def VEDirectConnection {
@@ -34,10 +39,5 @@ package SolarMonitoringArchitecture {
         end analysis : JupyterAnalysis;
     }
 
-    part solarMonitoringSystem : SolarMonitoringSystem {
-        connection veDirect : VEDirectConnection connect mppt to pico;
-        connection usbSerial : USBSerialConnection connect pico to loggerHost;
-        connection synchronization : NetworkSynchronization connect loggerHost to analysisHost;
-        connection localData : LocalDataAccess connect analysisHost to analysis;
-    }
+    part solarMonitoringSystem : SolarMonitoringSystem;
 }
