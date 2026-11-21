@@ -988,7 +988,30 @@
 │   │   ├── vedirect_2026-09-28.csv
 │   │   ├── vedirect_2026-09-29.csv
 │   │   ├── vedirect_2026-09-30.csv
-│   │   └── vedirect_2026-10-01.csv
+│   │   ├── vedirect_2026-10-01.csv
+│   │   ├── vedirect_2026-10-02.csv
+│   │   ├── vedirect_2026-10-03.csv
+│   │   ├── vedirect_2026-10-04.csv
+│   │   ├── vedirect_2026-10-05.csv
+│   │   ├── vedirect_2026-10-06.csv
+│   │   ├── vedirect_2026-10-14.csv
+│   │   ├── vedirect_2026-10-15.csv
+│   │   ├── vedirect_2026-10-16.csv
+│   │   ├── vedirect_2026-10-17.csv
+│   │   ├── vedirect_2026-10-19.csv
+│   │   ├── vedirect_2026-10-23.csv
+│   │   ├── vedirect_2026-10-24.csv
+│   │   ├── vedirect_2026-10-25.csv
+│   │   ├── vedirect_2026-10-26.csv
+│   │   ├── vedirect_2026-10-27.csv
+│   │   ├── vedirect_2026-10-29.csv
+│   │   ├── vedirect_2026-10-30.csv
+│   │   ├── vedirect_2026-10-31.csv
+│   │   ├── vedirect_2026-11-01.csv
+│   │   ├── vedirect_2026-11-09.csv
+│   │   ├── vedirect_2026-11-10.csv
+│   │   ├── vedirect_2026-11-11.csv
+│   │   └── vedirect_2026-11-12.csv
 │   └── raw
 │       ├── vedirect_2026-09-05_131500.log
 │       ├── vedirect_2026-09-05_141727.log
@@ -1010,13 +1033,33 @@
 │       ├── vedirect_2026-09-28.log
 │       ├── vedirect_2026-09-29.log
 │       ├── vedirect_2026-09-30.log
-│       └── vedirect_2026-10-01.log
+│       ├── vedirect_2026-10-01.log
+│       ├── vedirect_2026-10-02.log
+│       ├── vedirect_2026-10-03.log
+│       ├── vedirect_2026-10-04.log
+│       ├── vedirect_2026-10-05.log
+│       ├── vedirect_2026-10-06.log
+│       ├── vedirect_2026-10-14.log
+│       ├── vedirect_2026-10-15.log
+│       ├── vedirect_2026-10-16.log
+│       ├── vedirect_2026-10-17.log
+│       ├── vedirect_2026-10-19.log
+│       ├── vedirect_2026-10-23.log
+│       ├── vedirect_2026-10-24.log
+│       ├── vedirect_2026-10-25.log
+│       ├── vedirect_2026-10-26.log
+│       ├── vedirect_2026-10-27.log
+│       ├── vedirect_2026-10-29.log
+│       ├── vedirect_2026-10-30.log
+│       ├── vedirect_2026-10-31.log
+│       ├── vedirect_2026-11-01.log
+│       ├── vedirect_2026-11-09.log
+│       ├── vedirect_2026-11-10.log
+│       ├── vedirect_2026-11-11.log
+│       └── vedirect_2026-11-12.log
 ├── docs
-│   ├── architecture.md
-│   ├── COMMANDS
-│   ├── next_steps.md
-│   ├── NOTUSED_CODEX_PROMPT.md
-│   └── roadmap.md
+│   ├── COMMANDS.md
+│   └── PROJECT.md
 ├── examples
 │   ├── blink.c
 │   ├── clang_test.c
@@ -1161,4 +1204,4 @@
     ├── test_log_vedirect.py
     └── test_vedirect_parser.c
 
-347 directories, 815 files
+347 directories, 858 files
