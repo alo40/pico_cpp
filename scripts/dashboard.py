@@ -194,8 +194,21 @@ function draw(field, label, unit, divisor) {
   if (!samples.length) return;
   let min = Infinity, max = -Infinity;
   for (const sample of samples) { min = Math.min(min, sample[field]); max = Math.max(max, sample[field]); }
-  if (min === max) { min -= 1; max += 1; }
-  const padding = 22, range = max - min, buckets = Array.from({length: Math.max(1, Math.floor(width - padding))}, () => []);
+  if (field === 'battery_ma' || field === 'panel_w') { min = Math.min(min, 0); max = Math.max(max, 0); }
+  let range = max - min, margin = range ? range * .05 : Math.max(Math.abs(max) * .05, 1);
+  min -= margin; max += margin; range = max - min;
+  const plot = { left: 46, right: width - 8, top: 8, bottom: height - 22 };
+  const ticks = [min, (min + max) / 2, max];
+  const y = value => plot.bottom - ((value - min) / range) * (plot.bottom - plot.top);
+  context.strokeStyle = '#2d443c'; context.lineWidth = 1; context.fillStyle = '#9eb7aa'; context.font = '11px system-ui';
+  context.textAlign = 'right'; context.textBaseline = 'middle';
+  ticks.forEach(value => {
+    const position = y(value);
+    context.beginPath(); context.moveTo(plot.left, position); context.lineTo(plot.right, position); context.stroke();
+    context.fillText(`${(value / divisor).toFixed(2)} ${unit}`, plot.left - 4, position);
+  });
+  context.beginPath(); context.moveTo(plot.left, plot.top); context.lineTo(plot.left, plot.bottom); context.lineTo(plot.right, plot.bottom); context.stroke();
+  const buckets = Array.from({length: Math.max(1, Math.floor(plot.right - plot.left))}, () => []);
   const first = samples[0].timestamp, start = Date.parse(first.slice(0, 10) + 'T00:00:00' + first.slice(-6));
   const end = Date.parse(samples.at(-1).timestamp), duration = Math.max(1, end - start);
   samples.forEach(sample => buckets[Math.min(buckets.length - 1, Math.floor((Date.parse(sample.timestamp) - start) * buckets.length / duration))].push(sample[field]));
@@ -203,14 +216,15 @@ function draw(field, label, unit, divisor) {
   buckets.forEach((bucket, x) => {
     if (!bucket.length) return;
     const low = Math.min(...bucket), high = Math.max(...bucket);
-    const y = value => height - padding - ((value - min) / range) * (height - padding * 2);
-    context.moveTo(padding + x, y(low)); context.lineTo(padding + x, y(high));
+    context.moveTo(plot.left + x, y(low)); context.lineTo(plot.left + x, y(high));
   }); context.stroke();
-  context.fillStyle = '#9eb7aa'; context.font = '11px system-ui';
-  context.fillText(`${label}: ${(max / divisor).toFixed(2)} ${unit}`, 2, 11);
-  context.fillText(`${(min / divisor).toFixed(2)} ${unit}`, 2, height - 3);
+  const offset = first.slice(-6), offsetMinutes = (offset[0] === '-' ? -1 : 1) * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4)));
+  const midpoint = new Date((start + end) / 2 + offsetMinutes * 60000).toISOString().slice(11, 16);
   const endLabel = live ? 'now' : samples.at(-1).timestamp.slice(11, 16);
-  context.fillText('00:00', padding, height - 3); context.fillText(endLabel, width - 25, height - 3);
+  context.textBaseline = 'alphabetic';
+  context.textAlign = 'left'; context.fillText('00:00', plot.left, height - 3);
+  context.textAlign = 'center'; context.fillText(midpoint, (plot.left + plot.right) / 2, height - 3);
+  context.textAlign = 'right'; context.fillText(endLabel, plot.right, height - 3);
 }
 function render() {
   document.querySelectorAll('.day-label').forEach(label => label.textContent = live ? 'today' : day);

@@ -106,6 +106,11 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(payload["day"], "2026-09-11")
             self.assertEqual([sample["sequence"] for sample in payload["samples"]], [1])
 
+    def test_chart_page_includes_axes_and_metric_scales(self):
+        self.assertIn("const ticks = [min, (min + max) / 2, max]", DASHBOARD.PAGE)
+        self.assertIn("field === 'battery_ma' || field === 'panel_w'", DASHBOARD.PAGE)
+        self.assertIn("context.fillText(midpoint", DASHBOARD.PAGE)
+
 
 if __name__ == "__main__":
     unittest.main()
