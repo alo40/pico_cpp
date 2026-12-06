@@ -1,8 +1,11 @@
 from datetime import date, datetime, timezone
+from http.server import ThreadingHTTPServer
 import importlib.util
 from pathlib import Path
 import tempfile
+from threading import Thread
 import unittest
+from urllib.request import urlopen
 
 
 SCRIPT_PATH = Path(__file__).resolve().parents[1] / "scripts" / "dashboard.py"
@@ -110,6 +113,32 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("const ticks = [min, (min + max) / 2, max]", DASHBOARD.PAGE)
         self.assertIn("field === 'battery_ma' || field === 'panel_w'", DASHBOARD.PAGE)
         self.assertIn("context.fillText(midpoint", DASHBOARD.PAGE)
+
+    def test_voltage_route_and_page_controls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            server = ThreadingHTTPServer(
+                ("127.0.0.1", 0), DASHBOARD.make_handler(Path(directory), now_provider)
+            )
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with urlopen(f"http://127.0.0.1:{server.server_port}/voltage") as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.read().decode(), DASHBOARD.VOLTAGE_PAGE)
+            finally:
+                server.shutdown()
+                thread.join()
+                server.server_close()
+
+        page = DASHBOARD.VOLTAGE_PAGE
+        self.assertIn('id="start" type="time"', page)
+        self.assertIn('id="end" type="time"', page)
+        self.assertIn("clockSeconds(sample.timestamp) <= slot.end", page)
+        self.assertIn("end: end + 59", page)
+        self.assertIn("autoEnd", page)
+        self.assertIn("'#ff6b6b'", page)
+        self.assertIn("'#5aa9ff'", page)
+        self.assertIn("context.setLineDash(dash)", page)
 
 
 if __name__ == "__main__":
